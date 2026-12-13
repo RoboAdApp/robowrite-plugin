@@ -128,6 +128,7 @@ def contains_mcp_mention(value: str) -> bool:
 # Every file that carries the release version. They must all agree.
 VERSIONED = [
     "server.json",
+    ".antigravity-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
@@ -140,6 +141,7 @@ JSON_FILES = VERSIONED + [
     "preview/openai-app.json",
     ".mcp.json",
     "mcp.json",
+    "mcp_config.json",
     OPENAI_MCP_FILE,
     "mcp.grok.json",
     ".agents/plugins/marketplace.json",

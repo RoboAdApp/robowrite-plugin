@@ -18,6 +18,7 @@ This repository contains the client formats below. A platform-specific submissio
 - Claude Code plugin metadata and a remote MCP connection in `.mcp.json` (static public PKCE client, local callback port 8787).
 - Grok Build metadata in `.grok-plugin/plugin.json` pointing at the hosted server and registered public client in `mcp.grok.json`.
 - OpenAI/Codex submission metadata in `.codex-plugin/plugin.json` pointing at URL-only `mcp.codex.json`, plus `.agents/plugins/marketplace.json`. A separate local preview mapping in `preview/openai-app.json` uses the M Powered Ventures registered app, not a personal acceptance-test connection. OpenAI's publishing portal rejects `.app.json` references in submission packages; keep that mapping in preview packages only. Complete browser and desktop tool/skill authentication still needs native acceptance.
+- Google Antigravity plugin metadata in `.antigravity-plugin/plugin.json` pointing at the remote Streamable HTTP MCP server in `mcp_config.json`.
 - Gemini CLI extension metadata in `gemini-extension.json` (static public PKCE client, local callback port 8787).
 - Official MCP Registry metadata in `server.json`, published as [`ai.robowrite/mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=ai.robowrite/mcp). A registry row is not a marketplace listing.
 - Start with [first-time onboarding](skills/robowrite-onboarding/SKILL.md) to choose a workspace, set up a brand, and find a first task. The [connection setup](skills/robowrite-setup/SKILL.md) and [content workflow](skills/robowrite-content-ops/SKILL.md) skills cover reconnecting and ongoing editorial work.
@@ -34,6 +35,7 @@ The plugin connects to `https://mcp.robowrite.ai/mcp`. There is no local server 
 | Cursor CLI packaged `--plugin-dir` | Reaches requires-auth | Not verified | Not verified | Not verified |
 | Grok Build | Manifest added | Not verified | Not verified | Not verified |
 | ChatGPT / Codex | Manifest added | Not verified | Not verified | Not verified |
+| Google Antigravity | Manifest added | Not verified | Not verified | Not verified |
 | Gemini CLI | Manifest added | Not verified | Not verified | Not verified |
 | GitHub Copilot CLI 1.0.61 | Plugin and skill install verified; workspace `.mcp.json` parses | Not verified | Not verified | Not verified |
 | VS Code / Windsurf | Configuration documented | Not verified | Not verified | Not verified |
@@ -92,6 +94,14 @@ Run `grok mcp list --json` again to verify all three values before signing in.
 In Grok Build, open `/mcps`, select RoboWrite and press `i` to start browser sign-in. Look for **RoboWrite MCP — Grok Build** on the consent screen. After returning to Grok, ask it to check your RoboWrite account. If workspace selection is required, ask it to list your eligible workspaces, select one, and repeat the account check. Native RoboWrite sign-in and reconnect are still under test. [Grok Build MCP controls](https://docs.x.ai/build/features/mcp-servers) · [RoboWrite setup and usage guide](https://www.robowrite.ai/guides/robowrite-mcp)
 
 For Codex CLI, add this repository as a marketplace and install `robowrite`. Codex OAuth against Clerk is not yet verified.
+
+For Google Antigravity:
+
+```sh
+agy plugin install https://github.com/RoboAdApp/robowrite-plugin
+```
+
+Antigravity loads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and all three skills from this repository. Validate a local checkout with `agy plugin validate .`. Sign-in and `get_account` are not yet verified on Antigravity.
 
 For Gemini CLI:
 
