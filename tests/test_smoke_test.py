@@ -108,6 +108,27 @@ class FetchTransport(unittest.TestCase):
         self.assertEqual(sm.failures, [])
         self.assertTrue(sm.warnings, sm.warnings)
 
+    def test_antigravity_cimd_probe_uses_its_registered_callback(self) -> None:
+        seen = {}
+
+        def issuer_response(url):
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            seen[query["client_id"][0]] = query
+            return 302, {"Location": sm.SIGN_IN_URL + "?state=private"}, ""
+
+        with mock.patch.object(sm, "fetch", side_effect=issuer_response):
+            sm.check_metadata_document_clients(
+                {
+                    "client_id_metadata_document_supported": True,
+                    "authorization_endpoint": "https://clerk.robowrite.ai/oauth/authorize",
+                }
+            )
+        self.assertEqual(
+            seen[sm.ANTIGRAVITY_CLIENT]["redirect_uri"],
+            ["https://antigravity.google/oauth-callback"],
+        )
+        self.assertEqual(sm.warnings, [])
+
     def test_openai_clients_report_independent_preconsent_results(self) -> None:
         seen = {}
         endpoint = "https://clerk.robowrite.ai/oauth/authorize"
