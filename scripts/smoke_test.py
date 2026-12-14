@@ -243,11 +243,11 @@ def editorial_catalog_errors(tools: list) -> list[str]:
             errors.append(f"{location}.{key} must remain a required {kind}" + (" UUID" if uuid else ""))
         return value if isinstance(value, dict) else {}
 
-    def required_only(schema: dict, allowed: set[str], location: str) -> None:
+    def required_only(schema: dict, allowed: set[str], location: str, *, allow_analytics: bool = False) -> None:
         keys = schema.get("required", [])
         if not isinstance(keys, list) or any(not isinstance(key, str) for key in keys):
             errors.append(f"{location} required fields must be names")
-        elif extra := set(keys) - allowed - ANALYTICS_FIELDS:
+        elif extra := set(keys) - allowed - (ANALYTICS_FIELDS if allow_analytics else set()):
             errors.append(f"{location} adds undocumented required fields: {', '.join(sorted(extra))}")
 
     def asserted_types(schema) -> set[str]:
@@ -299,7 +299,7 @@ def editorial_catalog_errors(tools: list) -> list[str]:
             keys = read_ids[name]
             for key in keys:
                 field(schema, key, "string", name, uuid=name not in WORKSPACE_READ_IDS)
-            required_only(schema, set(keys), name)
+            required_only(schema, set(keys), name, allow_analytics=True)
             if name == "get_content":
                 optional_value(schema, "version", "integer", name, nullable=True)
             if name in ("list_reviews", "list_organizations", "list_brands") or name in RECOVERY_SEARCH_FIELDS:
@@ -315,7 +315,7 @@ def editorial_catalog_errors(tools: list) -> list[str]:
             root_fields.add(item_key)
         if name == "rewrite_draft":
             root_fields.add("idempotency_key")
-        required_only(schema, root_fields, name)
+        required_only(schema, root_fields, name, allow_analytics=True)
         body = field(schema, "body", "object", name)
         for key in EDITORIAL_BODY_UUIDS[name]:
             field(body, key, "string", f"{name}.body", uuid=True)

@@ -231,6 +231,18 @@ class EditorialCatalogContract(unittest.TestCase):
             schema.setdefault("required", []).append("context")
         self.assertEqual(sm.editorial_catalog_errors(self.tools), [])
 
+    def test_required_body_context_still_fails(self) -> None:
+        body = self.tool("edit_draft")["inputSchema"]["properties"]["body"]
+        body["properties"]["context"] = {"type": "string"}
+        body["required"].append("context")
+        self.assertTrue(
+            any(
+                "edit_draft.body adds undocumented required fields: context" in message
+                for message in sm.editorial_catalog_errors(self.tools)
+            ),
+            sm.editorial_catalog_errors(self.tools),
+        )
+
     def test_other_undocumented_required_fields_still_fail(self) -> None:
         self.tool("get_account")["inputSchema"]["required"].append("surprise")
         self.assertTrue(
