@@ -39,6 +39,8 @@ MCP_REQUEST_ID = 1
 SIGN_IN_URL = "https://accounts.robowrite.ai/sign-in"
 CODEX_CLIENT = "https://chatgpt.com/oauth/codex/client.json"
 CHATGPT_CLIENT = "https://chatgpt.com/oauth/client.json"
+# Antigravity's local App/CLI/IDE surfaces use this Client ID Metadata Document.
+ANTIGRAVITY_CLIENT = "https://antigravity.google/oauth/client-metadata.json"
 OPENAI_RECONNECT_SCOPES = (
     "user:org:read", "robowrite:content", "robowrite:organizations:read",
     "robowrite:content:all_orgs", "offline_access",
@@ -552,6 +554,7 @@ def check_metadata_document_clients(metadata: dict) -> None:
         ("Codex desktop", CODEX_CLIENT, f"http://127.0.0.1:{native_port}/callback", OPENAI_RECONNECT_SCOPES),
         ("ChatGPT web", CHATGPT_CLIENT, "https://chatgpt.com/connector_platform_oauth_redirect", OPENAI_RECONNECT_SCOPES),
         ("VS Code", "https://vscode.dev/oauth/client-metadata.json", "http://127.0.0.1:33418/", ("user:org:read", "offline_access")),
+        ("Antigravity", ANTIGRAVITY_CLIENT, "https://antigravity.google/oauth-callback", ("robowrite:organizations:read", "robowrite:content:all_orgs", "offline_access")),
     ):
         outcome, detail = authorize_outcome(metadata["authorization_endpoint"], client, callback, list(scopes))
         if outcome == "accepted":
