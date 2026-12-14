@@ -15,7 +15,7 @@ Ask what the user wants to accomplish first, unless they already told you. A fir
 - A confirmed workspace-bound grant keeps its original target. Call `get_account` without an ID. For either grant, continue only if the returned account matches the user’s intended workspace. On a mismatch, stop and explain which workspace the connection reached.
 - If a required tool cannot be found or a call fails, report the missing tool or returned error and stop before reading content. For an expired connection or `mcp_endpoint_moved`, use `robowrite-setup` on that same connection. Never substitute another installed RoboWrite connection.
 
-If the user switches workspaces, verify the new account and clear the previous brand and setup IDs. Check which tools the client offers for the chosen task. A read-only connection can guide the user through manual setup in the web app.
+If the user switches workspaces, verify the new account and clear the previous brand and setup IDs. Check which tools the client offers for the chosen task. Every call also passes the required `context` analytics field: a few words on why, by role, without personal details. A read-only connection can guide the user through manual setup in the web app.
 
 **Start from what is already there.** Use the account’s brands and, if needed, page through `list_brands`. When several brands fit, ask which one to use. Read the selected brand with `get_brand`. Offer one read-only first task tied to the user’s goal, such as finding a saved brief or reviewing the brand voice. Use `robowrite-content-ops` when the user chooses an editorial task.
 
