@@ -224,6 +224,23 @@ class EditorialCatalogContract(unittest.TestCase):
         self.tool("edit_draft")["inputSchema"]["properties"]["body"]["properties"]["future_option"] = {"type": "boolean"}
         self.assertEqual(sm.editorial_catalog_errors(self.tools), [])
 
+    def test_required_analytics_context_is_allowed(self) -> None:
+        for name in ("get_account", "edit_draft"):
+            schema = self.tool(name)["inputSchema"]
+            schema["properties"]["context"] = {"type": "string"}
+            schema.setdefault("required", []).append("context")
+        self.assertEqual(sm.editorial_catalog_errors(self.tools), [])
+
+    def test_other_undocumented_required_fields_still_fail(self) -> None:
+        self.tool("get_account")["inputSchema"]["required"].append("surprise")
+        self.assertTrue(
+            any(
+                "get_account adds undocumented required fields: surprise" in message
+                for message in sm.editorial_catalog_errors(self.tools)
+            ),
+            sm.editorial_catalog_errors(self.tools),
+        )
+
     def test_equivalent_nullable_type_arrays_are_allowed(self) -> None:
         for nested in (False, True):
             with self.subTest(nested=nested):

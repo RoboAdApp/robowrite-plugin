@@ -35,7 +35,7 @@ With a multi-workspace grant, include that organization_id as a top-level argume
 
 ## Tool arguments and retries
 
-Read the connected tool's schema. Follow `has_more` with `offset`/`limit` when listing resources; the first page is not an exhaustive brand inventory. Poll setup, strategy and generation status at least 30 seconds apart. HTTP path/query fields are top-level tool arguments; request fields go inside `body`. The connector sends authentication itself. For example:
+Read the connected tool's schema. Follow `has_more` with `offset`/`limit` when listing resources; the first page is not an exhaustive brand inventory. Poll setup, strategy and generation status at least 30 seconds apart. HTTP path/query fields are top-level tool arguments; request fields go inside `body`. The connector sends authentication itself. Every call also passes the required `context` analytics field: a few words on why, by role, without personal details. For example:
 
 ```json
 {

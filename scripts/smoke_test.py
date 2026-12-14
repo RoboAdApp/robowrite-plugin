@@ -86,6 +86,10 @@ WORKSPACE_READ_IDS = {
     "switch_organization": ("organization_id",),
 }
 SCHEMA_TYPES = frozenset(("null", "boolean", "object", "array", "number", "integer", "string"))
+# The hosted service requires a short analytics `context` on every call. It is
+# not part of an operation's documented argument contract, so it is allowed
+# without being listed per tool; `llm_model` and `conversation_id` stay optional.
+ANALYTICS_FIELDS = frozenset({"context"})
 
 failures: list[str] = []
 warnings: list[str] = []
@@ -243,7 +247,7 @@ def editorial_catalog_errors(tools: list) -> list[str]:
         keys = schema.get("required", [])
         if not isinstance(keys, list) or any(not isinstance(key, str) for key in keys):
             errors.append(f"{location} required fields must be names")
-        elif extra := set(keys) - allowed:
+        elif extra := set(keys) - allowed - ANALYTICS_FIELDS:
             errors.append(f"{location} adds undocumented required fields: {', '.join(sorted(extra))}")
 
     def asserted_types(schema) -> set[str]:
