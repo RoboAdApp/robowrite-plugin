@@ -1,6 +1,16 @@
 # RoboWrite Content Ops — Detailed Workflow Reference
 
-Read the relevant section below before running generated briefs, held Content Kit review or recovery, citation verification, editorial review decisions, or Strapi publication.
+Read the relevant section below before running topic scoring/enrichment, generated briefs, held Content Kit review or recovery, citation verification, editorial review decisions, or Strapi publication.
+
+## Topic scoring, enrichment, and eligibility (`get_topic_scores`, `rescore_topics`)
+
+Inspect stored scores before proposing enrichment or Autopilot. Confirm `get_topic_scores` (and `rescore_topics`, `get_job`, `list_topics` when enriching) exist in the live connected catalog before starting.
+
+- **Read-only inspection (`get_topic_scores`).** Call `get_topic_scores({topic_id, property_id?})` to inspect stored rows across property and portfolio scope without triggering scoring or provider calls. Pass `property_id` to evaluate property-first selection (`selected: true` on the winning row) and check `scope_disagreement` when property and portfolio rows differ. Distinguish `score_state` values (`unscored`, `scored`, `zero`, `unavailable`, `failed`) and report `missing_inputs`, `provider_reasons`, `decision_band`, and `eligibility_explanation`. Never treat null-band compatibility (`reason_code: "eligible_null_band"`) as proof that live SEO enrichment ran.
+- **Explicit SEO enrichment (`rescore_topics`).** Enriching with live SEO data is paid work: confirm the workspace, brand, property, topic set, and refresh mode with the user first. Call `rescore_topics({brand_id, body:{property_id, topic_ids?, force_seo_refresh:true}})` without `idempotency_key` (carry top-level `organization_id` on a multi-workspace grant). Dispatch freezes `(organization_id, brand_id, property_id, topic_ids, force_seo_refresh)` and deduplicates only identical **active** requests: a lost response can be checked via `list_jobs({brand_id, job_type:"topic_rescore"})`, while repeating a request after a job reaches a terminal state starts new paid work.
+- **Banks over 200 topics.** Each `rescore_topics` call accepts at most 200 `topic_ids`. For larger banks, paginate `list_topics({brand_id, property_id, limit:200, offset})` to capture a frozen snapshot of topic IDs, then dispatch explicit batches of at most 200 IDs.
+- **Polling and reconciliation.** Save the returned `job_id` and poll `get_job({job_id})` at least 30 seconds apart. Inspect per-topic outcomes, `missing_inputs`, `provider_reasons`, and warnings on both `completed` and `completed_with_errors`, then reconcile against stored rows via `get_topic_scores`. A run that accurately explains `unavailable`, `zero`, or `failed` topics is not a reason to retry in a loop.
+- **Autopilot discipline.** Enrich with `force_seo_refresh: true` so editorial bands are computed before recommending Autopilot. Never replace or rewrite topics to evade eligibility gates.
 
 ## Generated briefs (`generate_briefs`)
 
