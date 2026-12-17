@@ -35,7 +35,7 @@ The plugin connects to `https://mcp.robowrite.ai/mcp`. There is no local server 
 | Cursor CLI packaged `--plugin-dir` | Reaches requires-auth | Not verified | Not verified | Not verified |
 | Grok Build | Manifest added | Not verified | Not verified | Not verified |
 | ChatGPT / Codex | Manifest added | Not verified | Not verified | Not verified |
-| Google Antigravity | Manifest added | Reaches sign-in | Not verified | Not verified |
+| Google Antigravity | Verified | Verified | Verified (`list_organizations`, `switch_organization`, `get_account`) | Not verified |
 | Gemini CLI | Manifest added | Not verified | Not verified | Not verified |
 | GitHub Copilot CLI 1.0.61 | Plugin and skill install verified; workspace `.mcp.json` parses | Not verified | Not verified | Not verified |
 | VS Code / Windsurf | Configuration documented | Not verified | Not verified | Not verified |
@@ -101,7 +101,7 @@ For Google Antigravity:
 agy plugin install https://github.com/RoboAdApp/robowrite-plugin
 ```
 
-Antigravity loads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and all three skills from this repository. Validate a local checkout with `agy plugin validate .`. Antigravity signs in through its Client ID Metadata Document, which this service pre-registers for `https://antigravity.google/oauth-callback`; `get_account` is not yet verified on Antigravity.
+Antigravity loads `.antigravity-plugin/plugin.json`, `mcp_config.json`, and all three skills from this repository. Validate a local checkout with `agy plugin validate .`. Antigravity signs in through its Client ID Metadata Document (`https://antigravity.google/oauth/client-metadata.json`); discovery, browser OAuth sign-in, workspace listing/switching, and `get_account` have been verified on Antigravity.
 
 For Gemini CLI:
 
